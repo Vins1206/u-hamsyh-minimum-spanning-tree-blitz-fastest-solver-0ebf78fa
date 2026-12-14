@@ -1,26 +1,33 @@
-# Minimum Spanning Tree Blitz: Fastest Solver Wins
+# Minimum Spanning Tree Blitz — Fastest Solver
 
-[![make.fun](https://make.fun/badge/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa.svg)](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa)
-[![Rank](https://make.fun/badge/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa/Vins1206/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa/rank.svg)](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa)
-[![Reward](https://make.fun/badge/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa/Vins1206/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa/reward.svg)](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa)
+[![make.fun bounty](https://make.fun/badge/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa.svg)](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa)
+[![rank](https://make.fun/badge/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa/Vins1206/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa/rank.svg)](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa)
+[![reward](https://make.fun/badge/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa/Vins1206/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa/reward.svg)](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa)
 
-Exact MST solver in pure-stdlib Python 3 (`main.py`).
+Entry for the make.fun bounty
+[u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa):
+read one undirected weighted graph (up to 50,000 vertices and 100,000
+edges, weights below 2^62) from the single file in `/input` and write the
+total weight of a minimum spanning tree — or `-1` when the graph is not
+connected — to the matching file in `/output`. Fastest correct entry wins.
 
-It reads the graph from the only file in `/input` (`<id>.in`: first line
-`n m`, then `m` lines `u v w` with 0-based endpoints and
-`0 <= w < 2^62`) and writes one integer to `/output/<id>.out`: the exact
-total weight of a minimum spanning tree, or `-1` when the graph is not
-connected. A single vertex answers `0`. Stdin/stdout work as a local
-fallback when `/input` is absent.
+## Approach
 
-Algorithm: Kruskal. Edges are parsed as exact Python ints (split+map for
-small inputs; the C JSON scanner, imported lazily, for large ones where
-its import cost pays off), sorted by weight with `itemgetter(0)`, then
-scanned once with an iterative union-find (path halving, union by size,
-same-parent quick reject). The scan stops as soon as `n - 1` edges are
-taken; loops and parallel edges need no special casing, and the total
-stays an exact integer past `2^63`.
+Pure Python 3.13 standard library, single file `main.py`:
+
+- **Parsing** — the whole input is turned into a flat JSON array of ints
+  by translating spaces/newlines to commas in one C pass, then parsed
+  with CPython's C JSON scanner (`_json.make_scanner`, avoiding the
+  `json` package import cost).
+- **Sparse graphs** — Kruskal: edges sorted by weight via
+  `list.sort(key=weights.__getitem__)`, union-find with path halving and
+  union by size, early exit once the tree is complete.
+- **Dense small graphs** (`n <= 550`, `m > 20n`) — Prim over a
+  cheapest-parallel-edge adjacency matrix, avoiding a sort of ~100k
+  edges; distance updates are list comprehensions over one matrix row.
+- `gc` disabled, raw `os.read`/`os.write` file I/O, exact integer
+  arithmetic throughout (answers can exceed 2^63).
 
 ## License
 
-MIT. SPDX-License-Identifier: MIT
+MIT — see [LICENSE](LICENSE).
